@@ -47,6 +47,17 @@ WordCount *word_counts = NULL;
 int num_words(FILE* infile) {
   int num_words = 0;
 
+  int flag = 0;
+  int c;
+  while((c=fgetc(infile)) != EOF){
+    if(!flag && isalpha(c)){
+      flag = 1;
+      num_words += 1;
+    }else if(!isalpha(c)){
+      flag = 0; 
+    }
+  }
+
   return num_words;
 }
 
@@ -133,10 +144,23 @@ int main (int argc, char *argv[]) {
   if ((argc - optind) < 1) {
     // No input file specified, instead, read from STDIN instead.
     infile = stdin;
+    total_words = num_words(infile);
   } else {
-    // At least one file specified. Useful functions: fopen(), fclose().
-    // The first file can be found at argv[optind]. The last file can be
-    // found at argv[argc-1].
+  // At least one file specified. Useful functions: fopen(), fclose().
+  // The first file can be found at argv[optind]. The last file can be
+  // found at argv[argc-1].
+    for(int i=1;i<argc;i++){
+      infile = fopen(argv[i], "r");
+      if(infile ==NULL){
+        perror(argv[i]);
+        printf("Error Reading");
+        return 1;
+      }
+      else{       
+        total_words += num_words(infile);
+        fclose(infile);
+      }
+    }
   }
 
   if (count_mode) {
