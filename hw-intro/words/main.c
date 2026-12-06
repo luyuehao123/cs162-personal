@@ -73,6 +73,28 @@ int num_words(FILE* infile) {
  * and 0 otherwise.
  */
 int count_words(WordCount **wclist, FILE *infile) {
+
+  int c,res;
+  int index=0;
+  char str[MAX_WORD_LEN];
+  while((c=fgetc(infile))!=EOF){
+    if(isalpha(c)){
+      str[index++] = tolower(c);
+    }else{
+      str[index] = '\0';
+      res = add_word(wclist,str);
+      if(res==1)
+        return res;
+      index = 0;
+    }
+  }
+  if(index!=0){
+      str[index] = '\0';
+      res = add_word(wclist,str);
+      if(res==1)
+        return res;
+  }
+
   return 0;
 }
 
@@ -81,7 +103,11 @@ int count_words(WordCount **wclist, FILE *infile) {
  * Useful function: strcmp().
  */
 static bool wordcount_less(const WordCount *wc1, const WordCount *wc2) {
-  return 0;
+  if(wc1->count!=wc2->count){
+    return wc1->count < wc2->count;
+  }
+
+  return strcmp(wc1->word,wc2->word) < 0;
 }
 
 // In trying times, displays a helpful message.
@@ -138,30 +164,45 @@ int main (int argc, char *argv[]) {
     return display_help();
   }
 
-  /* Create the empty data structure */
   init_words(&word_counts);
 
   if ((argc - optind) < 1) {
     // No input file specified, instead, read from STDIN instead.
     infile = stdin;
-    total_words = num_words(infile);
+    if(count_mode)
+      total_words = num_words(infile);
+    else if(freq_mode){
+      int res = count_words(&word_counts,infile);
+      if(res)
+        return res;
+    }
   } else {
   // At least one file specified. Useful functions: fopen(), fclose().
   // The first file can be found at argv[optind]. The last file can be
   // found at argv[argc-1].
     for(int i=1;i<argc;i++){
+      if(strcmp(argv[i],"-f") == 0 ||  strcmp(argv[i],"-c") == 0 || strcmp(argv[i],"--frequency") == 0 || strcmp(argv[i],"--count")== 0)
+        continue;
+
       infile = fopen(argv[i], "r");
       if(infile ==NULL){
         perror(argv[i]);
-        printf("Error Reading");
+        printf("Error Reading\n");
         return 1;
       }
-      else{       
+      else if(count_mode){       
         total_words += num_words(infile);
         fclose(infile);
       }
+      else if(freq_mode){
+        int res = count_words(&word_counts,infile);
+        if(res)
+         return res;
+      }
     }
   }
+
+  
 
   if (count_mode) {
     printf("The total number of words is: %i\n", total_words);

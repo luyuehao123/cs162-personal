@@ -37,6 +37,8 @@ int init_words(WordCount **wclist) {
      Returns 0 if no errors are encountered
      in the body of this function; 1 otherwise.
   */
+  if(wclist==NULL)
+      return 1;
   *wclist = NULL;
   return 0;
 }
@@ -47,12 +49,33 @@ ssize_t len_words(WordCount *wchead) {
      this function.
   */
     size_t len = 0;
+    if(wchead==NULL)
+      return -1;
+
+    WordCount *wcmember=wchead;
+    while(wcmember->next!=NULL){
+      len += 1;
+      wcmember = wcmember->next;
+    }
+
     return len;
 }
 
 WordCount *find_word(WordCount *wchead, char *word) {
   /* Return count for word, if it exists */
   WordCount *wc = NULL;
+  if(wchead==NULL)
+    return NULL;
+
+  WordCount *wcmember=wchead->next;
+  while(wcmember!=NULL){
+    if(strcmp(wcmember->word, word) == 0)
+      break;
+    wcmember = wcmember->next;
+  }
+  if(wcmember!=NULL)
+    wc = wcmember;
+
   return wc;
 }
 
@@ -61,6 +84,32 @@ int add_word(WordCount **wclist, char *word) {
      Otherwise insert with count 1.
      Returns 0 if no errors are encountered in the body of this function; 1 otherwise.
   */
+  WordCount *wcm = find_word(*wclist,word);
+  if(wcm==NULL){
+    char* neword = new_string(word);
+
+    WordCount *wc = malloc(sizeof(WordCount));
+    if(wc==NULL)
+        return 1;
+    wc->word = neword;
+    wc->count = 1;
+    wc->next = NULL;
+
+    if(*wclist==NULL)
+      *wclist = wc;
+    else{
+      WordCount *tmp = *wclist;
+      while(tmp->next!=NULL){
+        tmp = tmp->next;
+      }
+
+      tmp->next = wc;
+    }
+
+  }else{
+    wcm->count+=1;
+  }
+
  return 0;
 }
 
